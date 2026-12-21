@@ -69,3 +69,25 @@ Soğancıoğlu, Gizem, Hakime Öztürk, and Arzucan Özgür. *"BIOSSES: a semant
 ### Install Dependencies
 ```bash
 pip install torch sentence-transformers transformers scikit-learn datasets pandas numpy nltk scipy
+
+```
+
+### Download NLTK Data
+
+```python
+import nltk
+nltk.download("punkt")
+nltk.download("wordnet")
+
+```
+
+### Run the Notebook
+
+Open `DS_TEST.ipynb` in Jupyter Notebook / JupyterLab or Google Colab (with a GPU runtime enabled) and execute cells sequentially to reproduce the dataset loading, metric evaluations, and 5-fold grid search results.
+
+## Known Limitations & Future Improvements
+
+* **Evaluation metric alignment:** The notebook references Pearson correlation (`r`) as the standard BIOSSES evaluation guideline (Evans, 1996), while the implemented `GridSearchCV` scorer evaluates vector cosine similarity between predicted and target score vectors. Adding **Pearson** and **Spearman** correlation scorers alongside cosine similarity will provide stricter rank- and variance-sensitive benchmarking (since cosine similarity on non-negative vectors tends to compress near `1.0`).
+* **Model caching & batching:** `compute_embeddings` currently reloads models per sentence pair; caching loaded models globally and encoding sentence pairs in batches would substantially speed up `GridSearchCV` runs.
+* **Device fallback & logging:** Adding `torch.device("cuda" if torch.cuda.is_available() else "cpu")` enables CPU execution, and printing `abs(grid_search.best_score_)` is unnecessary once the custom scorer returns positive values directly.
+* **Completing the final wrapper:** Finish the `compute_similarity(s1, s2)` inference function at the end of `DS_TEST.ipynb` with `all-distilroberta-v1` and export it as a standalone Python module or lightweight API.
